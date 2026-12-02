@@ -1,4 +1,5 @@
 #include "openpuzzle/core/LocalPaths.hpp"
+#include "openpuzzle/runtime/VanityRangeProtocol.hpp"
 #include <windows.h>
 #include <filesystem>
 #include <fstream>
@@ -10,6 +11,10 @@ int wmain(int argc,wchar_t** argv){
  try{
   const auto name=fs::path(argv[0]).filename().wstring();const bool cpu=name==L"keyhunt.exe",cuda=name==L"cuBitCrack.exe";
   char modeBuffer[128]{};GetEnvironmentVariableA("OPENPUZZLE_BINDING_FIXTURE_MODE",modeBuffer,sizeof(modeBuffer));const std::string mode=modeBuffer;
+  if(argc==2&&std::wstring(argv[1])==L"--long-range-limit"){
+   if(mode!="vanity-long")return 2;
+   std::cout<<openpuzzle::vanityPreview::LongRangeLimit<<'\n';return 0;
+  }
   if(argc==2&&std::wstring(argv[1])==L"--openpuzzle-engine-version"){
    if(mode=="wrong-protocol"){std::cout<<"unverified executable"<<std::endl;return 0;}
    std::cout<<(cpu?"OpenPuzzle-KeyHunt CPU windows-range protocol 1":cuda?"OpenPuzzle-BitCrack 1.0.0 CUDA protocol 2":"OpenPuzzle-BitCrack 1.0.0 OpenCL protocol 2")<<std::endl;return 0;

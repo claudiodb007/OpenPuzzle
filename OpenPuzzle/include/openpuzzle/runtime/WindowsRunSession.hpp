@@ -11,6 +11,7 @@ struct WindowsRunEngine {
   std::vector<int> devices;
   double speedMKeys=0;
   bool verified=false;
+  bool vanityLongRanges=false;
 };
 struct WindowsRunDependencies {
   std::string serverUrl;

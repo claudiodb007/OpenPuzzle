@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.64 — Windows Vanity range sizing
+
+- Windows Vanity now requests 60-minute ranges by default and sizes subsequent requests using the measured speed of the same session.
+- The bundled CUDA engine supports larger ranges and validates completed batches when recovering a checkpoint.
+
 ## 1.0.63 — Copy a support diagnostic
 
 - Add **Copy diagnostics** to the desktop Messages tab on Linux and Windows.

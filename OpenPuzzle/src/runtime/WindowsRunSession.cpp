@@ -148,6 +148,8 @@ int WindowsRunSession::runPrepared(RunCommandOptions options,std::ostream& outpu
       dependencies_.preflight(options,*chosen);
   },dependencies_.thermal);
   bool registered=false;
+  double planningSpeed = chosen->speedMKeys;
+  const auto vanityLimit = vanityPreview::nativeRangeLimit(chosen->vanityLongRanges, options.blocks);
   return runtime.runContinuous([&](WindowsRuntimeSession& owner){
     if(!owner.thermalReady())return ClientIterationResult(2);
     // Runtime ownership serializes requests; a separate lock also protects receipts.
@@ -200,12 +202,14 @@ int WindowsRunSession::runPrepared(RunCommandOptions options,std::ostream& outpu
         }
       } else {
         state.vanityResumeOffset += proof->checked;
+        const auto remaining = windowsVanityPlan(state).count;
         if (!http.progress(state.assignmentId, state.clientId, chosen->speedMKeys, std::to_string(state.vanityResumeOffset))) {
           retiredReason = http.lastErrorCode();
           if (!options.recoverExpired || !retiredVanityAssignment(retiredReason))
             throw std::runtime_error("Vanity lease refused; checkpoint preserved: " + http.lastError());
         } else {
-          (void)windowsVanityPlan(state);
+          if (remaining > vanityLimit)
+            throw std::runtime_error("Bundled Vanity engine cannot resume this range size");
           if (receiptAlreadyArchived && !writePrivateFileAtomically(pending, *saved))
             throw std::runtime_error("Cannot restore the renewed Vanity claim receipt");
           if (outputData && previousResult == windowsVanityResult(state)) {
@@ -235,9 +239,9 @@ int WindowsRunSession::runPrepared(RunCommandOptions options,std::ostream& outpu
     const auto intent="{\"version\":1,\"status\":\"requesting\",\"client_id\":\""+escapeJsonString(clientId)+"\",\"server\":\""+escapeJsonString(server)+"\",\"puzzle\":"+std::to_string(options.puzzle)+"}\n";
     if(!writePrivateFileAtomically(pending,intent))throw std::runtime_error("Claim intent publication failed; no assignment requested");
     const auto requested = options.engine=="vanity" ? static_cast<std::uint64_t>(
-        std::clamp(chosen->speedMKeys * options.durationMinutes * 60000000.0, 1.0,
-                   static_cast<double>(vanityPreview::NativeRangeLimit))) : 0;
-    const auto claimed=http.claimResult(clientId,options.puzzle,options.durationMinutes,chosen->speedMKeys,options.backend,"linear",requested);
+        std::clamp(planningSpeed * options.durationMinutes * 60000000.0, 1.0,
+                   static_cast<double>(vanityLimit))) : 0;
+    const auto claimed=http.claimResult(clientId,options.puzzle,options.durationMinutes,planningSpeed,options.backend,"linear",requested);
     if(claimed.unavailable()){
       std::error_code error;if(!fs::remove(pending,error)||error)throw std::runtime_error("Unavailable claim intent could not be removed");
       return ClientIterationResult::unavailable(claimed.message);
@@ -247,6 +251,8 @@ int WindowsRunSession::runPrepared(RunCommandOptions options,std::ostream& outpu
     if(!writePrivateFileAtomically(pending,receipt(assignment,clientId,server,options)))throw std::runtime_error("Unable to persist claimed assignment; launch refused");
     const auto workspace=localPaths::dataDirectory()/"assignments"/pathFromUtf8(assignment.assignmentId);
     const auto plan=RunAssignmentPlan::build(options,assignment,clientId,workspace,metadata?&*metadata:nullptr);
+    if (options.engine == "vanity" && windowsVanityPlan(plan.state).count > vanityLimit)
+      throw std::runtime_error("Assigned range exceeds the bundled Vanity engine limit; receipt preserved");
     if(!dependencies_.preflight(options,*chosen))throw std::runtime_error("Engine/profile changed after claim; receipt preserved and launch refused");
     if(present(workspace))throw std::runtime_error("Assignment workspace already exists; previous contents preserved");
     WorkspaceSecurity::prepare(workspace);
@@ -254,6 +260,7 @@ int WindowsRunSession::runPrepared(RunCommandOptions options,std::ostream& outpu
     auto state=plan.state;state.command=WindowsCommandLine::build(pathUtf8(chosen->executable),plan.arguments);
     output<<"Assignment: "<<assignment.assignmentId<<"\nPuzzle: "<<assignment.puzzle<<"\n";
     const auto result=owner.execute(chosen->executable,plan.arguments,std::move(state));
+    if (const auto speed = owner.completedVanitySpeed()) planningSpeed = *speed * 0.97;
     // Only an acknowledged successful terminal result can discard its receipt.
     if(result.status==ClientIterationStatus::Completed&&result.exitCode==0&&!present(Store::path(slot))){std::error_code error;if(!fs::remove(pending,error)||error)throw std::runtime_error("Completed claim receipt could not be removed");}
     return result;

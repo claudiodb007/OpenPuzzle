@@ -47,7 +47,8 @@ std::unique_ptr<WindowsEngineProcess> startWindowsExecution(
     const auto resultStatus = std::filesystem::symlink_status(result, error);
     if ((error && error != std::errc::no_such_file_or_directory) || std::filesystem::exists(resultStatus))
       throw std::runtime_error("Vanity result path already exists; existing evidence preserved");
-    commandArguments = {"--target-file", plan.start, std::to_string(plan.count), std::to_string(plan.blocks),
+    const auto mode = plan.count > vanityPreview::NativeRangeLimit ? "--target-file-long" : "--target-file";
+    commandArguments = {mode, plan.start, std::to_string(plan.count), std::to_string(plan.blocks),
       pathUtf8(workspace / "targets.txt"), pathUtf8(result), "stop", std::to_string(owner.pid)};
     state.command = WindowsCommandLine::build(pathUtf8(executable), commandArguments);
     cudaDevice = state.device;

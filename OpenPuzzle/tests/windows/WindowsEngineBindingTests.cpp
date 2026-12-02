@@ -42,6 +42,12 @@ int wmain(int argc,wchar_t** argv){try{
  // Auto preview is read-only, even when capabilities are unavailable.
  check(app.run({"benchmark","--backend","cuda","--auto"},out)==0&&!fs::exists(localPaths::root()),"Automatic preview wrote local state");
  const auto fingerprint=WindowsEngineDiagnostics::executableSha256(engines/"keyhunt.exe");check(fingerprint.size()==64&&fingerprint==WindowsEngineDiagnostics::executableSha256(engines/"clBitCrack.exe"),"Executable hash is inconsistent");
+ const auto vanity=engines/"vanity-offline.exe";
+ fs::copy_file(fs::absolute(argv[1]),vanity);
+ check(!WindowsEngineDiagnostics::supportsVanityLongRanges(vanity),"Legacy Vanity was allowed to request long ranges");
+ SetEnvironmentVariableA("OPENPUZZLE_BINDING_FIXTURE_MODE","vanity-long");
+ check(WindowsEngineDiagnostics::supportsVanityLongRanges(vanity),"Long range capability was not recognised");
+ SetEnvironmentVariableA("OPENPUZZLE_BINDING_FIXTURE_MODE",nullptr);
  for(const auto backend:{"cpu","cuda","opencl"})check(app.run({"selftest","--backend",backend},out)==0,"Valid native engine binding failed");
  const auto data=localPaths::dataDirectory()/"engine-diagnostics";std::size_t good=0;
  for(const auto& entry:fs::directory_iterator(data))if(fs::exists(entry.path()/"result.json"))++good;

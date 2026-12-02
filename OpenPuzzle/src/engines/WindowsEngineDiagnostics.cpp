@@ -1,4 +1,5 @@
 #include "openpuzzle/engines/WindowsEngineDiagnostics.hpp"
+#include "openpuzzle/runtime/VanityRangeProtocol.hpp"
 #include "openpuzzle/runtime/WindowsEngineRange.hpp"
 #include "openpuzzle/runtime/WindowsEngineProcess.hpp"
 #include "openpuzzle/runtime/ClientRuntimeControl.hpp"
@@ -167,6 +168,14 @@ std::string WindowsEngineDiagnostics::inspectDevice(const fs::path& exe,const st
  static std::atomic<unsigned long long> next{0};
  const auto work=localPaths::dataDirectory()/"engine-preflight"/pathFromUtf8(std::to_string(GetCurrentProcessId())+'-'+std::to_string(GetTickCount64())+'-'+std::to_string(next++));
  WorkspaceSecurity::prepare(work);return deviceIdentity(exe,o,work);
+}
+bool WindowsEngineDiagnostics::supportsVanityLongRanges(const fs::path& exe) {
+ const auto work = localPaths::dataDirectory() / "engine-preflight" /
+     pathFromUtf8("vanity-" + std::to_string(GetCurrentProcessId()) + '-' + std::to_string(GetTickCount64()));
+ WorkspaceSecurity::prepare(work);
+ const auto result = launch(exe, {"--long-range-limit"}, work, 10);
+ const auto expected = std::to_string(vanityPreview::LongRangeLimit);
+ return result.exit == 0 && (result.log == expected + "\n" || result.log == expected + "\r\n");
 }
 int WindowsEngineDiagnostics::listDevices(const std::string& backend,std::ostream& out)const{
  require(backend=="cuda"||backend=="opencl","Engine device listing requires CUDA or OpenCL");

@@ -214,7 +214,7 @@ int main(int argc,char** argv){try{
   check(until([&]{return QFile::exists(temp.filePath("run-argv"))&&control<QPushButton>(release,"safeStop")->isEnabled();}),
         "Coordinated Vanity did not dispatch a run");
   QFile coordinatedArgs(temp.filePath("run-argv"));
-  check(coordinatedArgs.open(QIODevice::ReadOnly)&&coordinatedArgs.readAll()=="run\n71\n--engine\nvanity\n--backend\ncuda\n--device\n0\n--duration-minutes\n5",
+  check(coordinatedArgs.open(QIODevice::ReadOnly)&&coordinatedArgs.readAll()=="run\n71\n--engine\nvanity\n--backend\ncuda\n--device\n0",
         "Coordinated Vanity used the wrong client arguments");
   control<QPushButton>(release,"safeStop")->click();
   check(until([&]{return !QFile::exists(temp.filePath("active"));}),"Coordinated Vanity Safe Stop command was not dispatched");

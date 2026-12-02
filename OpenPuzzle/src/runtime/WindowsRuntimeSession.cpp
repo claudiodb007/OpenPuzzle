@@ -61,8 +61,16 @@ void WindowsRuntimeSession::poll() {
   if (!exit) return;
   completed_ = true;
   wakePending_ = true;
-  if (*exit != 10 || state_.engine != "Vanity") return;
+  if (state_.engine != "Vanity" || (*exit != 0 && *exit != 10)) return;
+  const auto elapsed = std::chrono::steady_clock::now() - assignmentStarted_;
   const auto proof = readWindowsVanityEvidence(state_, engine_->logPath().parent_path());
+  if (*exit == 0) {
+    if (proof && proof->completed(0) && !state_.vanityResumeOffset && elapsed >= std::chrono::minutes(1)) {
+      const auto seconds = std::chrono::duration<double>(elapsed).count();
+      completedVanitySpeed_ = static_cast<double>(proof->checked) / (seconds * 1000000.0);
+    }
+    return;
+  }
   bool missing = false;
   const auto result = windowsFile::readPrivate(windowsVanityResult(state_), missing, 4096);
   if (!proof || !proof->solution || !result) return;
@@ -213,9 +221,12 @@ ClientIterationResult WindowsRuntimeSession::execute(const std::filesystem::path
   if(!available || (backend!="cpu" && !std::any_of(capabilities_.gpus.begin(),capabilities_.gpus.end(),[&](const auto& g){return canonical(g.backend)==backend && g.valid();})))
     return failure("Assignment engine/backend is not among verified Windows capabilities");
   state_=state;completed_=false;wakePending_=false;solutionWakeConsumed_=false;
+  completedVanitySpeed_.reset();
+  assignmentStarted_ = std::chrono::steady_clock::now();
   engine_=startWindowsExecution(executable,arguments,std::move(state),previous);
   const int code=ClientRuntime(dependencies()).run(serverUrl_,state_.assignmentId,state_.clientId,state_.workspace);
   closeOwned();
+  if (code != 0 || hasState()) completedVanitySpeed_.reset();
   if(code==ClientRuntime::SolutionFoundExitCode)return ClientIterationResult::solutionFound();
   return ClientIterationResult(code);
 }

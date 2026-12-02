@@ -3,6 +3,7 @@
 #include "openpuzzle/runtime/ClientRuntime.hpp"
 #include "openpuzzle/runtime/WindowsEngineProcess.hpp"
 #include "openpuzzle/hardware/WindowsTelemetryModel.hpp"
+#include <chrono>
 #include <filesystem>
 #include <functional>
 #include <memory>
@@ -21,6 +22,7 @@ public:
                                client::ClientExecutionState state,
                                std::optional<WindowsEngineRecord> previous={});
   bool thermalReady(){return !pollThermal();}
+  std::optional<double> completedVanitySpeed() const { return completedVanitySpeed_; }
   ~WindowsRuntimeSession();
   WindowsRuntimeSession(const WindowsRuntimeSession&)=delete;
   WindowsRuntimeSession& operator=(const WindowsRuntimeSession&)=delete;
@@ -33,6 +35,8 @@ private:
   std::optional<WindowsThermalStatus> lastThermal_;
   std::unique_ptr<WindowsEngineProcess> engine_;
   client::ClientExecutionState state_;
+  std::chrono::steady_clock::time_point assignmentStarted_;
+  std::optional<double> completedVanitySpeed_;
   bool completed_=false, wakePending_=false, solutionWakeConsumed_=false, awaitingProgress_=false;
   ClientRuntimeDependencies dependencies();
   bool hasState() const;

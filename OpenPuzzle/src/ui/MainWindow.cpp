@@ -2461,9 +2461,6 @@ void MainWindow::startExecution() {
     return;
   }
 
-#ifdef OPENPUZZLE_DESKTOP_WINDOWS
-  if (selection.mode == RunMode::VanityCuda) arguments << "--duration-minutes" << "5";
-#endif
   if (kangarooPaused_) arguments.push_back("--resume-paused");
   launchExecution(arguments);
 }
@@ -2527,7 +2524,7 @@ void MainWindow::recoverVanitySlot(
   launchExecution({"run", QString::number(puzzle), "--engine", "vanity",
                    "--backend", "cuda", "--device", QString::number(device),
 #ifdef OPENPUZZLE_DESKTOP_WINDOWS
-                   "--duration-minutes", "5", "--recover-assignment", assignment,
+                   "--recover-assignment", assignment,
                    "--resume-vanity", "--recover-expired"}, slot);
 #else
                    "--recover-assignment", assignment, "--recover-expired"}, slot);

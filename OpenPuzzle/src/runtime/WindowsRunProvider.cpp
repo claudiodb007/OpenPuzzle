@@ -34,7 +34,7 @@ WindowsPreparedRun prepareWindowsRun(RunCommandOptions options,const fs::path& e
  if (nativeSha.size() != 64) throw std::runtime_error("Bundled Vanity executable is unavailable");
  if (vanity) {
    options.engine = "vanity";
-   options.blocks = 256;
+   options.blocks = vanityPreview::LongRangeBlocks;
    options.threads = 256;
    options.points = 1024;
  }
@@ -57,9 +57,10 @@ WindowsPreparedRun prepareWindowsRun(RunCommandOptions options,const fs::path& e
    }return report;
   };
  }
- d.engines={{options.engine,profile.backend,native,profile.backend=="cpu"?std::vector<int>{}:std::vector<int>{profile.device},profile.speed,true}};
+ d.engines={{options.engine,profile.backend,native,profile.backend=="cpu"?std::vector<int>{}:std::vector<int>{profile.device},profile.speed,true,
+             vanity && WindowsEngineDiagnostics::supportsVanityLongRanges(native)}};
  d.preflight=[profile,exe,native,nativeSha,physical,requireTelemetry,vanity](const RunCommandOptions& o,const WindowsRunEngine& e){try{
-   if(vanity&&(o.engine!="vanity"||o.backend!="cuda"||o.device!=profile.device||o.blocks!=256||
+   if(vanity&&(o.engine!="vanity"||o.backend!="cuda"||o.device!=profile.device||o.blocks!=vanityPreview::LongRangeBlocks||
        o.threads!=256||o.points!=1024||WindowsEngineDiagnostics::executableSha256(native)!=nativeSha))return false;
    const auto bound=vanity?o:profile.apply(o);
    if(e.executable!=native||e.speedMKeys!=profile.speed||e.backend!=profile.backend||!e.verified||

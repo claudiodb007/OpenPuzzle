@@ -79,6 +79,59 @@ int wmain(int argc,wchar_t** argv){try{
  {int claimed=0;RunServer server([&](const auto& request){if(endpoint(request,"/api/range/claim")){++claimed;return assigned("continuous-safe");}if(endpoint(request,"/api/range/complete"))require(Control::requestSafeStop("cuda-7"),"Native safe stop request failed");return std::string("{}");});
   require(WindowsRunSession(deps(fixture,server.url())).run({"run","71"},output)==0,"Continuous safe-stop run failed");server.finish();require(claimed==1&&!fs::exists(pending),"Safe stop allocated another range or lost final cleanup");}
  {
+  const std::string begin="5FFFFFFFFFFFFFF000";
+  constexpr std::uint64_t count=7560000000000;
+  constexpr std::uint64_t batch=vanityPreview::LongRangeBlocks*256*1024;
+  const auto finish=vanityPreview::add(begin,count-1);
+  const auto workspace=localPaths::dataDirectory()/"assignments"/"vanity-long";
+  int claims=0,completions=0;
+  bool resuming=false;
+  RunServer server([&](const auto& request){
+    if(endpoint(request,"/api/range/claim")){
+      ++claims;
+      require(request.find("\"target_duration_minutes\":60")!=std::string::npos &&
+              request.find("\"requested_keys\":7560000000000")!=std::string::npos,
+              "Capable Vanity engine did not request the full hour-sized range");
+      return assigned("vanity-long", begin, finish);
+    }
+    if(endpoint(request,"/api/client/heartbeat")&&request.find("\"status\":\"running\"")!=std::string::npos){
+      if(resuming){
+        publish(workspace/"fixture-vanity-finish","");
+      }else{
+        const auto argsFile=workspace/"fixture-vanity-args.txt";
+        const auto deadline=GetTickCount64()+5000;
+        while(!fs::exists(argsFile)&&GetTickCount64()<deadline)Sleep(10);
+        require(fs::exists(argsFile)&&Control::requestStop("cuda-7"),"Could not stop the long Vanity range");
+      }
+    }
+    if(endpoint(request,"/api/range/complete")){
+      ++completions;
+      require(request.find("\"status\":\"completed\"")!=std::string::npos &&
+              request.find("\"keys_checked\":\"7560000000000\"")!=std::string::npos,
+              "Long Vanity completion did not prove the full inclusive coverage");
+    }
+    return std::string("{}");
+  });
+  auto d=deps(fixture,server.url());
+  d.engines={{"vanity","cuda",fixture,{2},2100,true,true}};
+  d.capabilities=[](const auto& id){auto capabilities=deps({},"").capabilities(id);capabilities.engines={{"Vanity","cuda",true,true}};return capabilities;};
+  d.metadata=[&](int number){
+    auto metadata=deps(fixture,"").metadata(number);
+    if(metadata)metadata->keyspace=begin+":"+finish;
+    return metadata;
+  };
+  std::vector<std::string> args={"run","71","--engine","vanity","--device","2","--once"};
+  require(WindowsRunSession(d).run(args,output)==130&&completions==0&&fs::exists(pending),
+          "Interrupted long Vanity assignment did not preserve its checkpoint");
+  resuming=true;
+  args.push_back("--resume-vanity");
+  require(WindowsRunSession(d).run(args,output)==0,"Long Vanity assignment did not resume and finish");
+  server.finish();
+  require(claims==1&&completions==1&&!fs::exists(pending)&&!Store::load("cuda-7")&&
+          read(workspace/"fixture-vanity-args.txt")==vanityPreview::add(begin,batch)+"\n"+std::to_string(count-batch),
+          "Long Vanity assignment did not resume the exact suffix and confirm exactly once");
+ }
+ {
   using namespace vanityPreview;
   constexpr uint64_t batch=256*1024;
   const std::string begin="400000000000000000";
@@ -90,7 +143,9 @@ int wmain(int argc,wchar_t** argv){try{
   RunServer server([&](const auto& request){
     if(endpoint(request,"/api/range/claim")){
       ++claims;
-      require(request.find("\"requested_keys\":")!=std::string::npos,"Vanity claim did not bound the engine's native range");
+      require(request.find("\"target_duration_minutes\":60")!=std::string::npos &&
+              request.find("\"requested_keys\":45000000000")!=std::string::npos,
+              "Vanity did not request one hour of work at the initial planning speed");
       return assigned("vanity-resume",begin,finish);
     }
     if(endpoint(request,"/api/client/heartbeat")&&request.find("\"status\":\"running\"")!=std::string::npos){

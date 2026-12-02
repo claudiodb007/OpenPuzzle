@@ -1,16 +1,16 @@
-# OpenPuzzle 1.0.63 para Windows
+# OpenPuzzle 1.0.64 para Windows
 
 Para Windows x64. Instala primeiro o driver AMD ou NVIDIA da tua placa.
 
 ## Instalar ou abrir
 
-- **Instalador EXE:** executa o instalador e abre **OpenPuzzle 1.0.63** no menu
+- **Instalador EXE:** executa o instalador e abre **OpenPuzzle 1.0.64** no menu
   Iniciar. A instalação é feita para o utilizador atual.
 - **ZIP portátil:** extrai todos os ficheiros e abre `Start.cmd` ou
   `openpuzzle-ui.exe` na pasta extraída.
 
 Se estiveres a pesquisar com outra versão, usa **Safe Stop** e espera que o
-trabalho em curso termine antes de abrir a 1.0.63. As duas opções usam os
+trabalho em curso termine antes de abrir a 1.0.64. As duas opções usam os
 perfis e o estado existentes em `%LOCALAPPDATA%\OpenPuzzle`.
 
 ## Fazer uma pesquisa

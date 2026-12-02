@@ -41,6 +41,9 @@ static int run(const std::vector<std::string>& argv) {
     if(argc==2 && std::string(argv[1])=="--identity") {
       std::cout<<"OpenPuzzle-VanityRange 0.2.0 CUDA target protocol 1\n";return 0;
     }
+    if(argc==2 && argv[1]=="--long-range-limit") {
+      std::cout<<LongRangeLimit<<"\n";return 0;
+    }
     if(argc==3 && std::string(argv[1])=="--target-info") {
       auto targets=opvTargets::load(std::filesystem::u8path(argv[2]));
       for(const auto& pair:targets)std::cout<<pair.first<<" "<<pair.second.address<<"\n";return 0;
@@ -53,9 +56,11 @@ static int run(const std::vector<std::string>& argv) {
       std::cout<<hex(h,20)<<" "<<secp.GetAddress(P2PKH,true,p)<<"\n";return 0;
     }
     // Search accepts public targets only; private fixture scalars never enter this route.
-    if(argc!=9 || std::string(argv[1])!="--target-file")
-      throw std::runtime_error("Usage: --target-file START COUNT GRID TARGETS RESULTS exhaust|stop OWNER_PID");
-    Plan plan(argv[2],decimal(argv[3]),decimal(argv[4]));
+    const bool longRange = argc == 9 && argv[1] == "--target-file-long";
+    if(argc!=9 || (argv[1]!="--target-file" && !longRange))
+      throw std::runtime_error("Usage: --target-file|--target-file-long START COUNT GRID TARGETS RESULTS exhaust|stop OWNER_PID");
+    const auto blocks = decimal(argv[4]);
+    Plan plan(argv[2], decimal(argv[3]), blocks, nativeRangeLimit(longRange, blocks));
     std::string mode=argv[7];if(mode!="exhaust" && mode!="stop")throw std::runtime_error("Invalid target mode");
     uint64_t owner=decimal(argv[8]);if(owner<2 || owner>uint64_t(INT32_MAX))throw std::runtime_error("Invalid owner PID");
     signal(SIGTERM,stop);signal(SIGINT,stop);

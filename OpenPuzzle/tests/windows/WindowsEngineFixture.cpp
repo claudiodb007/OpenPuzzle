@@ -12,10 +12,12 @@ std::string hex(const std::string& text){const char* digits="0123456789abcdef";s
 int wmain(int argc,wchar_t** argv){try{
  if(argc<2)return 2;
  const std::wstring mode=argv[1];
- if (mode == L"--target-file" && argc == 9) {
+ if ((mode == L"--target-file" || mode == L"--target-file-long") && argc == 9) {
    if (std::wstring(_wgetenv(L"CUDA_VISIBLE_DEVICES") ? _wgetenv(L"CUDA_VISIBLE_DEVICES") : L"") != L"2") return 14;
    using namespace vanityPreview;
-   const Plan plan(pathUtf8(argv[2]), decimal(pathUtf8(argv[3])), decimal(pathUtf8(argv[4])));
+   const auto blocks = decimal(pathUtf8(argv[4]));
+   const Plan plan(pathUtf8(argv[2]), decimal(pathUtf8(argv[3])), blocks,
+                   nativeRangeLimit(mode == L"--target-file-long", blocks));
    const auto workspace = fs::current_path();
    if (!writePrivateFileAtomically(argv[6], "")) return 15;
    std::cout << "OPV1 BEGIN " << plan.start << ' ' << plan.count << ' ' << plan.batch << std::endl;
@@ -28,8 +30,9 @@ int wmain(int argc,wchar_t** argv){try{
    while (!fs::exists(gate) && GetTickCount64() < deadline) Sleep(10);
    if (!fs::exists(gate)) return 17;
    if (fs::exists(workspace / "fixture-invalid-proof")) return 0;
-   if (first < plan.count) {
-     std::cout << "OPV1 PROGRESS " << plan.count << std::endl;
+   for (auto checked = first; checked < plan.count;) {
+     checked += (std::min)(plan.batch, plan.count - checked);
+     std::cout << "OPV1 PROGRESS " << checked << '\n';
    }
    std::cout << "OPV1 COMPLETE " << plan.count << std::endl;
    return 0;

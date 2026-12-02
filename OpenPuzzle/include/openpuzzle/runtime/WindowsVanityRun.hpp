@@ -31,9 +31,10 @@ inline vanityPreview::Plan windowsVanityPlan(const client::ClientExecutionState&
       distance |= static_cast<std::uint64_t>(value) << (position * 4);
     }
   }
-  if (distance >= NativeRangeLimit || state.vanityResumeOffset > distance)
+  const auto limit = nativeRangeLimit(true, state.blocks);
+  if (distance >= limit || state.vanityResumeOffset > distance)
     throw std::invalid_argument("Vanity assignment or resume offset exceeds native coverage");
-  return Plan(add(start, state.vanityResumeOffset), distance + 1 - state.vanityResumeOffset, state.blocks);
+  return Plan(add(start, state.vanityResumeOffset), distance + 1 - state.vanityResumeOffset, state.blocks, limit);
 }
 
 inline vanityPreview::Protocol windowsVanityEvidence(
@@ -65,7 +66,10 @@ inline std::optional<vanityPreview::Protocol> readWindowsVanityEvidence(
   windowsFile::Handle input(CreateFileW(path.c_str(), GENERIC_READ,
       FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, FILE_FLAG_OPEN_REPARSE_POINT, nullptr));
   if (!input.valid()) return {};
-  constexpr std::size_t maximumLogSize = 2 * 1024 * 1024;
+  // Long ranges retain one proof record per CUDA batch. At 256 blocks the
+  // extended limit needs at most 262144 progress records of up to 31 bytes.
+  const std::size_t maximumLogSize =
+      (state.blocks == vanityPreview::LongRangeBlocks ? 16 : 2) * 1024 * 1024;
   std::string log;
   char buffer[4096];
   for (;;) {

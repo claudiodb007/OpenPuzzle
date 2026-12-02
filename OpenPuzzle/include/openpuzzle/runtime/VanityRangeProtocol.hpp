@@ -9,6 +9,11 @@
 
 namespace openpuzzle { namespace vanityPreview {
 inline constexpr uint64_t NativeRangeLimit = uint64_t(1) << 40;
+inline constexpr uint64_t LongRangeBlocks = 256;
+inline constexpr uint64_t LongRangeLimit = uint64_t(1) << 44;
+inline constexpr uint64_t nativeRangeLimit(bool longRange, uint64_t blocks) {
+  return longRange && blocks == LongRangeBlocks ? LongRangeLimit : NativeRangeLimit;
+}
 inline constexpr uint64_t AssignmentRangeLimit = 100000000000000000ULL;
 inline uint64_t decimal(const std::string& text) {
   if(text.empty() || text.find_first_not_of("0123456789")!=std::string::npos)
