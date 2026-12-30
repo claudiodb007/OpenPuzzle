@@ -1,62 +1,27 @@
-# OpenPuzzle Roadmap
+# OpenPuzzle desktop roadmap
 
-This document describes the planned evolution of the OpenPuzzle platform.
+The latest release recorded in this checkout is **1.0.65**. See the
+[changelog](CHANGELOG.md) for release history.
 
----
+## 1.0.65 · Desktop maintenance
 
-## Version 0.30
+| Area | Included changes | Follow-up verification |
+| --- | --- | --- |
+| Windows branding | Seven icon sizes, installer and Start menu integration | Check the taskbar and Installed apps for the full installer. The isolated Windows installer passed the Start menu check. |
+| Disk space | Status bar indicator, a text warning and four translations | The isolated Windows test passed in both themes and all four languages. Check the full window at different display scales. |
+| Desktop logs | Rotation of older logs, gzip compression and three retained archives | The isolated Windows test passed the permission, gzip and retention checks. |
+| Windows uninstall | Keep the uninstaller available when an installed file is locked | The isolated Windows test passed removal after releasing the lock and verified that a sample personal file was preserved. |
 
-Current development phase.
+The Windows storage, file privacy, directory junction and child exit code
+tests passed on native Windows with temporary data.
 
-### Goals
+## Follow-up
 
-- Improve Service Layer
-- Improve Worker Management
-- Improve Execution Queue
-- Continue architecture documentation
+- Check the desktop layout and telemetry on additional AMD hardware.
+- Review [storage and privacy](docs/DESKTOP_UI.md#storage-and-privacy) with
+  the test results from additional Windows computers.
 
----
+## Earlier plans
 
-## Version 0.40
-
-### Goals
-
-- Dispatcher
-- Worker Agent
-- Automatic heartbeats
-- Autonomous Scheduler
-
----
-
-## Version 0.50
-
-### Goals
-
-- Console Dashboard
-- REST API
-- Statistics and reporting
-
----
-
-## Version 0.60
-
-### Goals
-
-- Multi-machine support
-- Distributed workers
-- Cluster management
-
----
-
-## Version 1.0
-
-### Goals
-
-- Plugin system
-- Web dashboard
-- Stable public API
-- Production release
-
----
-
-The roadmap will evolve as OpenPuzzle grows.
+The 0.x milestones are historical. The source history retains the previous
+roadmap. Current follow-up checks are tracked above.

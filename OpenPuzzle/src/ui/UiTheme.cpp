@@ -382,6 +382,18 @@ QString themeStyleSheet(UiTheme theme) {
       border: 0;
       height: 0;
     }
+    QLabel#diskSpace {
+      color: %2;
+      background: %5;
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    QLabel#diskSpace[lowSpace="true"] {
+      background: %14;
+      color: %15;
+    }
     QStatusBar {
       background: %8;
       color: %4;

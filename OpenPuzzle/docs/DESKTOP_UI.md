@@ -1,5 +1,40 @@
 # OpenPuzzle desktop interface
 
+## Storage and privacy
+
+These features are included in OpenPuzzle 1.0.65.
+
+The status bar shows space available to the current user on the application
+data volume. Hover over the indicator to see the total capacity. The reading
+refreshes every minute. At 2 GiB or less, a red badge also says **Low disk space**.
+A failed reading displays **Disk space unavailable**.
+
+| Platform | Data directory | Default desktop log |
+| --- | --- | --- |
+| Linux | `~/.local/share/OpenPuzzle` | `$XDG_DATA_HOME/OpenPuzzle/ui-runtime.log` |
+| Windows | `%LOCALAPPDATA%\OpenPuzzle\data` | `%LOCALAPPDATA%\OpenPuzzle\data\ui-runtime.log` |
+
+On Linux the default for `XDG_DATA_HOME` is `~/.local/share`. If the data folder
+does not exist yet, the indicator checks its nearest existing parent.
+
+### Log archives
+
+On opening the desktop, the app checks the default `ui-runtime.log` in the
+background. It skips custom log paths, symbolic links, files with multiple hard
+links and files modified since one minute before the last system boot.
+The minimum size is 8 MiB. A long session can exceed this size.
+
+The app writes a private gzip archive in the same folder and checks the original
+size and modification time again before removing the old log. If it cannot
+confirm private archive permissions, it leaves the original in place. After a
+successful rotation, it keeps up to three matching archives. Archives can contain
+private information. Keep them local.
+
+This policy does not scan subfolders or manage engine logs. The free-space
+warning itself never removes data.
+
+## Desktop overview
+
 `openpuzzle-ui` is an optional Qt 6 desktop controller for the existing
 OpenPuzzle command-line client. It does not replace the CLI, duplicate runtime
 state or communicate with the coordination API directly.

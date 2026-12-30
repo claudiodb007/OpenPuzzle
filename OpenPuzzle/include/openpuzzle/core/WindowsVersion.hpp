@@ -1,4 +1,4 @@
 #pragma once
 namespace openpuzzle {
-inline constexpr const char* windowsClientVersion="1.0.64";
+inline constexpr const char* windowsClientVersion="1.0.65";
 }

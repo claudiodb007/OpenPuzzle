@@ -56,6 +56,8 @@ private:
   void updateStatusSummary();
   void updateStatusBadge();
   void refreshRuntimeLog();
+  void refreshDiskSpace();
+  QLabel* diskSpace_ = nullptr;
   void copySupportDiagnostic();
   void putSupportDiagnosticOnClipboard(const QString& inventory);
   void showSolutionNotice(const QString& assignmentId);

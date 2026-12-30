@@ -1,23 +1,12 @@
 # OpenPuzzle
 
-## Current release candidate
+## Latest release
 
-OpenPuzzle 1.0.48 adds automatic CUDA/OpenCL measurement to the Linux desktop
-Benchmark button, with confirmation, live progress, cooperative cancellation
-and measured-profile saving. GPU power/fan controls from 1.0.47 are retained.
-
-The source also includes Windows first-profile creation and automatic tuning,
-validated in a separate MSVC preview and manually on Windows 10 and 11.
-Windows remains experimental. Its graphical installer and test package carry
-their own versions; unchanged test binaries are not relabelled as Linux 1.0.48.
-AMD Windows hardware validation remains pending.
-
-See [1.0.48 release notes](docs/RELEASE_1.0.48.md),
-[Linux desktop benchmark](docs/LINUX_UI_BENCHMARK.md),
-[Windows automatic benchmark](docs/WINDOWS_AUTO_BENCHMARK.md),
-[GPU controls](docs/GPU_CONTROLS.md) and [runtime guide](docs/CLIENT_RUNTIME.md).
-Private keys remain local. Public archives contain no personal profiles,
-client configuration or solution files. Benchmarking never starts automatically.
+OpenPuzzle 1.0.65 adds a free-space indicator, bounded desktop log archives,
+Windows icons and safer uninstall retry. See the [release notes](docs/RELEASE_1.0.65.md),
+[desktop guide](docs/DESKTOP_UI.md#storage-and-privacy) and
+[changelog](CHANGELOG.md). Download packages from
+[GitHub Releases](https://github.com/claudiodb007/OpenPuzzle/releases/latest).
 
 ## Open-source orchestration platform for cryptographic keyspace exploration
 
@@ -208,7 +197,7 @@ ctest --output-on-failure
 
 ------------------------------------------------------------------------
 
-## Current Release
+## Earlier releases
 
 ### OpenPuzzle 1.0.20
 

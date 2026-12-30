@@ -3,6 +3,9 @@
 #endif
 #include "MainWindow.hpp"
 #include "SupportDiagnostic.hpp"
+#include "StorageBadge.hpp"
+#include "openpuzzle/core/LocalPaths.hpp"
+#include <QThreadPool>
 #include <QApplication>
 #include "GpuControlPanel.hpp"
 #include <QCloseEvent>
@@ -60,7 +63,6 @@
 
 #include <exception>
 #ifdef _WIN32
-#include "openpuzzle/core/LocalPaths.hpp"
 #include "openpuzzle/core/WindowsPrivateFile.hpp"
 #include "openpuzzle/runtime/WorkspaceSecurity.hpp"
 #endif
@@ -285,6 +287,29 @@ MainWindow::MainWindow(QWidget* parent)
       settings.value("ui/theme", "light").toString());
 
   buildInterface();
+  diskSpace_ = new QLabel(this);
+  diskSpace_->setObjectName("diskSpace");
+  diskSpace_->setProperty("controlId", "diskSpace");
+  statusBar()->addPermanentWidget(diskSpace_);
+  auto* diskTimer = new QTimer(this);
+  connect(diskTimer, &QTimer::timeout, this, &MainWindow::refreshDiskSpace);
+  diskTimer->start(60000);
+
+  // Archive only the default desktop log, outside the UI thread.
+  if (!qEnvironmentVariableIsSet("OPENPUZZLE_UI_RUNTIME_LOG")) {
+    try {
+      const QString folder = QFileInfo(runtimeLogPath()).absolutePath();
+      QThreadPool::globalInstance()->start([folder] {
+        const auto result = storage::archivePreviousLog(folder);
+        if (result == storage::ArchiveResult::PrivacyUnavailable)
+          qWarning("Desktop log archive skipped. Could not confirm private permissions.");
+        else if (result == storage::ArchiveResult::Failed)
+          qWarning("Could not archive the previous desktop log.");
+      });
+    } catch (const std::exception&) {
+      qWarning("Desktop log path unavailable.");
+    }
+  }
   loadThermalSettings();
   thermalHistory_.load();
 
@@ -1313,6 +1338,7 @@ void MainWindow::applyLanguage() {
   detailsTabs_->setTabText(2, t("runtime_log"));
   detailsTabs_->setTabText(3, t("thermal_history"));
   statusBar()->showMessage(t("footer"));
+  refreshDiskSpace();
 
   updateStatusBadge();
   updateStatusSummary();
@@ -1686,6 +1712,17 @@ void MainWindow::updateStatusBadge() {
   statusBadge_->setProperty("statusUnavailable", !statusAvailable_);
   statusBadge_->style()->unpolish(statusBadge_);
   statusBadge_->style()->polish(statusBadge_);
+}
+
+void MainWindow::refreshDiskSpace() {
+  storage::Space space;
+  try {
+    space = storage::spaceForDirectory(QString::fromStdString(
+        pathUtf8(localPaths::dataDirectory())));
+  } catch (const std::exception&) {
+    // The data directory may not be configured on this system.
+  }
+  updateStorageBadge(*diskSpace_, currentLanguage_, space);
 }
 
 void MainWindow::refreshRuntimeLog() {

@@ -6,19 +6,26 @@ OpenPuzzle coordinates distributed searches for the public Bitcoin Puzzle. The d
 
 [Downloads](https://github.com/claudiodb007/OpenPuzzle/releases/latest) · [Project dashboard](https://claudiodb.com/) · [Português](#guia-rápido-em-português)
 
+## What's new in 1.0.65
+
+The desktop shows the free space on its data volume and warns when only 2 GiB
+remain. It compresses eligible old desktop logs and keeps three archives.
+Windows now has an application icon, and uninstall can be retried if another
+program has locked an installed file. See the [release notes](OpenPuzzle/docs/RELEASE_1.0.65.md).
+
 ## Install on Linux
 
-On **Ubuntu 26.04 x86-64**, download the [Linux DEB](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.64/OpenPuzzle-1.0.64-Linux-x86_64.deb). From your downloads directory, run:
+On **Ubuntu 26.04 x86-64**, download the [Linux DEB](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.65/OpenPuzzle-1.0.65-Linux-x86_64.deb). From your downloads directory, run:
 
 ```bash
-sudo apt install ./OpenPuzzle-1.0.64-Linux-x86_64.deb
+sudo apt install ./OpenPuzzle-1.0.65-Linux-x86_64.deb
 ```
 
 Open **OpenPuzzle** from the applications menu or run `openpuzzle-ui`. Install the driver for your GPU before using a CUDA or OpenCL engine.
 
 ## Install on Windows
 
-Run the [Windows x64 installer](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.64/OpenPuzzle-1.0.64-Windows-x86_64-Setup.exe), then open **OpenPuzzle 1.0.64** from the Start menu. For the [portable ZIP](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.64/OpenPuzzle-1.0.64-Windows-x86_64.zip), extract everything and open `Start.cmd`.
+Run the [Windows x64 installer](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.65/OpenPuzzle-1.0.65-Windows-x86_64-Setup.exe), then open **OpenPuzzle 1.0.65** from the Start menu. For the [portable ZIP](https://github.com/claudiodb007/OpenPuzzle/releases/download/v1.0.65/OpenPuzzle-1.0.65-Windows-x86_64.zip), extract everything and open `Start.cmd`.
 
 ## Start a search
 
@@ -37,8 +44,8 @@ openpuzzle safestop     # Finish active work and stop taking new ranges
 
 ## Guia rápido em português
 
-1. Em **Ubuntu 26.04 x86-64**, descarrega `OpenPuzzle-1.0.64-Linux-x86_64.deb` e instala com `sudo apt install ./OpenPuzzle-1.0.64-Linux-x86_64.deb`. Abre **OpenPuzzle** pelo menu de aplicações.
-2. Em **Windows x64**, usa o instalador e abre **OpenPuzzle 1.0.64** no menu Iniciar. Se preferires a versão portátil, extrai o ZIP completo e abre `Start.cmd`.
+1. Em **Ubuntu 26.04 x86-64**, descarrega `OpenPuzzle-1.0.65-Linux-x86_64.deb` e instala com `sudo apt install ./OpenPuzzle-1.0.65-Linux-x86_64.deb`. Abre **OpenPuzzle** pelo menu de aplicações.
+2. Em **Windows x64**, usa o instalador e abre **OpenPuzzle 1.0.65** no menu Iniciar. Se preferires a versão portátil, extrai o ZIP completo e abre `Start.cmd`.
 3. Escolhe o modo e o dispositivo. Em Windows, usa **BitCrack / CUDA** para NVIDIA ou **BitCrack / OpenCL** para uma GPU compatível. Corre **Benchmark** se for pedido, usa o puzzle **0** para selecionar o primeiro por resolver e carrega em **Iniciar**.
 4. Para usar o **Vanity / CUDA** no Windows, escolhe uma GPU NVIDIA e o **Puzzle 71**. Se parares com **Parar agora**, usa **Recuperar**. Se o servidor confirmar que a atribuição expirou ou já não existe, o OpenPuzzle arquiva o checkpoint e pede um novo range. Usa **Safe Stop** para terminar o range atual antes de parar. Em **Potência e ventoinhas das GPUs**, podes ver os controlos que o driver disponibiliza.
 
@@ -46,8 +53,9 @@ Para pedir ajuda, abre **Mensagens** e usa **Copiar diagnóstico**. Em inglês, 
 
 ## Documentation
 
-- [Windows quick start in Portuguese](https://github.com/claudiodb007/OpenPuzzle/blob/v1.0.64/OpenPuzzle/docs/WINDOWS_QUICK_START_PT.md)
-- [Continuous execution and recovery](https://github.com/claudiodb007/OpenPuzzle/blob/v1.0.64/OpenPuzzle/docs/CLIENT_RUNTIME.md)
+- [Windows quick start in Portuguese](https://github.com/claudiodb007/OpenPuzzle/blob/v1.0.65/OpenPuzzle/docs/WINDOWS_QUICK_START_PT.md)
+- [Desktop storage and privacy](OpenPuzzle/docs/DESKTOP_UI.md#storage-and-privacy)
+- [Continuous execution and recovery](https://github.com/claudiodb007/OpenPuzzle/blob/v1.0.65/OpenPuzzle/docs/CLIENT_RUNTIME.md)
 - [Report a problem or suggest an improvement](https://github.com/claudiodb007/OpenPuzzle/issues)
 - [MIT license](https://github.com/claudiodb007/OpenPuzzle/blob/main/LICENSE)
 

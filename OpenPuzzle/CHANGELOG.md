@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.0.65 — Desktop maintenance
+
+- Show available space on the data volume in the Linux and Windows status bar.
+  Warn at 2 GiB or less and show an explicit message if the reading fails.
+- Compress eligible logs from previous boots and keep the three newest archives.
+  See [storage and privacy](docs/DESKTOP_UI.md#storage-and-privacy) for the limits.
+- Add a multi-size Windows icon to the application, Start menu shortcut,
+  installer, uninstaller and installed apps list.
+- Keep Windows uninstall available when an installed file is locked, so the
+  user can close the application and retry.
+- The complete Linux and Windows desktop applications built successfully.
+  The isolated desktop storage, icon and uninstall tests passed on native
+  Windows. Further visual checks on other Windows systems remain useful.
+
 ## 1.0.64 — Windows Vanity range sizing
 
 - Windows Vanity now requests 60-minute ranges by default and sizes subsequent requests using the measured speed of the same session.

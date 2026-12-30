@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(OpenPuzzle VERSION 1.0.64 LANGUAGES CXX)
+project(OpenPuzzle VERSION 1.0.65 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -497,6 +497,9 @@ if(OPENPUZZLE_BUILD_UI)
                 -Wall -Wextra -Wpedantic
         )
 
+        include(cmake/DesktopStorage.cmake)
+        openpuzzle_add_desktop_storage()
+        target_link_libraries(OpenPuzzleUiSettings PUBLIC OpenPuzzleDesktopStorage)
         include(cmake/QtDesktop.cmake)
         openpuzzle_add_qt_panel(OpenPuzzleUi OpenPuzzleUiSettings)
         message(STATUS "OpenPuzzle desktop UI: enabled")
@@ -690,6 +693,7 @@ install(
         docs/RELEASE_1.0.62.md
         docs/RELEASE_1.0.63.md
         docs/RELEASE_1.0.64.md
+        docs/RELEASE_1.0.65.md
         docs/SYSTEMD_SERVICE.md
     DESTINATION ${CMAKE_INSTALL_DOCDIR}/docs
 )
